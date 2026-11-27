@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Дмитрий Почапский · Бас | Dmitry Pochapsky · Bass</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #c41e3a;
+      --red-dark: #8b1528;
+      --gold: #d4af37;
+      --bg: #0a0a0a;
+      --text: #f5f5f5;
+      --muted: #a0a0a0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* Language switcher */
+    .lang-switch {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 1000;
+      display: flex;
+      gap: 8px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(12px);
+      border-radius: 40px;
+      padding: 6px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .lang-btn {
+      padding: 8px 16px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 14px;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--red);
+      color: white;
+    }
+
+    .lang-btn:hover:not(.active) {
+      color: white;
+    }
+
+    /* Navigation dots */
+    .nav-dots {
+      position: fixed;
+      right: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .dot.active {
+      background: var(--red);
+      transform: scale(1.3);
+      box-shadow: 0 0 12px rgba(196,30,58,0.6);
+    }
+
+    .dot:hover {
+      background: rgba(255,255,255,0.6);
+    }
+
+    /* Scene container */
+    .scene {
+      width: 100vw;
+      height: 100vh;
+      perspective: 2000px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slides {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 1s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .slide {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 1s cubic-bezier(0.65, 0, 0.35, 1);
+      transform: translateZ(-800px) rotateY(30deg);
+      background: #0a0a0a;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateZ(0) rotateY(0);
+    }
+
+    .slide.prev {
+      transform: translateZ(-400px) rotateY(-25deg);
+      opacity: 0.3;
+    }
+
+    .slide.next {
+      transform: translateZ(-400px) rotateY(25deg);
+      opacity: 0.3;
+    }
+
+    /* Curtains */
+    .curtain {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 18%;
+      background: linear-gradient(90deg, #4a0a14, #8b1528, #c41e3a, #8b1528, #4a0a14);
+      z-index: 5;
+      box-shadow: inset 0 0 60px rgba(0,0,0,0.6);
+    }
+
+    .curtain.left {
+      left: 0;
+      background: linear-gradient(90deg, #2a050a, #6b1020, #a01830, #6b1020, #2a050a);
+      clip-path: polygon(0 0, 100% 0, 85% 100%, 0 100%);
+    }
+
+    .curtain.right {
+      right: 0;
+      background: linear-gradient(270deg, #2a050a, #6b1020, #a01830, #6b1020, #2a050a);
+      clip-path: polygon(15% 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .curtain::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 8px,
+        rgba(0,0,0,0.08) 8px,
+        rgba(0,0,0,0.08) 16px
+      );
+    }
+
+    /* Slide 1 - Cover */
+    .cover {
+      background: radial-gradient(ellipse at center, #1a1a1a 0%, #0a0a0a 70%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 1200px;
+      padding: 0 8%;
+      z-index: 10;
+      position: relative;
+    }
+
+    .cover-text h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.3em;
+    }
+
+    .cover-text .role {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      color: var(--red);
+      font-style: italic;
+      margin-bottom: 0.6em;
+    }
+
+    .cover-text .subtitle {
+      font-size: 1.1rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .portrait-frame {
+      width: min(380px, 40vw);
+      aspect-ratio: 1;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .portrait-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 4px;
+      box-shadow: 
+        0 25px 50px -12px rgba(0,0,0,0.7),
+        0 0 0 1px rgba(255,255,255,0.05);
+    }
+
+    .portrait-frame::before {
+      content: '';
+      position: absolute;
+      inset: -12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      transform: translateZ(-20px);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotateY(-5deg); }
+      50% { transform: translateY(-15px) rotateY(5deg); }
+    }
+
+    /* Spotlight */
+    .spotlight {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Profile slide */
+    .profile {
+      background: #f8f5f0;
+      color: #1a1a1a;
+      padding: 60px 8%;
+    }
+
+    .profile-content {
+      max-width: 1100px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 50px;
+      align-items: start;
+    }
+
+    .profile h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+      color: #1a1a1a;
+    }
+
+    .profile-text {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: #333;
+    }
+
+    .profile-text p {
+      margin-bottom: 1rem;
+    }
+
+    .edu {
+      margin-top: 40px;
+      padding-top: 30px;
+      border-top: 1px solid #ddd;
+      display: grid;
+      grid-template-columns: auto 1fr 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .edu-label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .edu-item strong {
+      display: block;
+      color: var(--red);
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .edu-item span {
+      font-size: 0.85rem;
+      color: #555;
+      line-height: 1.4;
+    }
+
+    .costume-frame {
+      width: 100%;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      transform: rotateY(-8deg) rotateX(2deg);
+      transition: transform 0.5s ease;
+    }
+
+    .costume-frame:hover {
+      transform: rotateY(0) rotateX(0) scale(1.02);
+    }
+
+    .costume-frame img {
+      width: 100%;
+      display: block;
+    }
+
+    /* Roles table */
+    .roles {
+      background: #f8f5f0;
+      color: #1a1a1a;
+      padding: 50px 6%;
+      overflow-y: auto;
+    }
+
+    .roles-inner {
+      max-width: 1100px;
+      width: 100%;
+    }
+
+    .roles h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem;
+      margin-bottom: 1.8rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-weight: 500;
+      color: #666;
+      border-bottom: 2px solid #ddd;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #e8e4de;
+    }
+
+    tr:hover td {
+      background: rgba(196,30,58,0.04);
+    }
+
+    .year {
+      color: var(--red);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .roles-note {
+      margin-top: 24px;
+      font-size: 0.9rem;
+      color: #666;
+      font-style: italic;
+    }
+
+    /* Awards */
+    .awards {
+      background: radial-gradient(ellipse at 30% 40%, #1a1a1a 0%, #0a0a0a 70%);
+      position: relative;
+    }
+
+    .awards-content {
+      max-width: 1100px;
+      width: 100%;
+      padding: 0 6%;
+      z-index: 10;
+    }
+
+    .awards h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .award-main {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      margin-bottom: 50px;
+    }
+
+    .award-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 8rem;
+      font-weight: 400;
+      line-height: 1;
+      color: white;
+      text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      position: relative;
+    }
+
+    .award-number::after {
+      content: '';
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--red);
+      border-radius: 2px;
+    }
+
+    .award-text h3 {
+      font-size: 1.4rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .award-text p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .collab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+
+    .collab-col h4 {
+      color: var(--red);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .collab-col ul {
+      list-style: none;
+    }
+
+    .collab-col li {
+      padding: 6px 0;
+      font-size: 0.95rem;
+      color: #ddd;
+    }
+
+    .venues {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 24px;
+    }
+
+    .venues h4 {
+      color: var(--red);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .venues p {
+      font-size: 0.9rem;
+      color: #bbb;
+      line-height: 1.6;
+    }
+
+    /* On Stage */
+    .onstage {
+      background: #0a0a0a;
+      position: relative;
+    }
+
+    .onstage h2 {
+      position: absolute;
+      top: 40px;
+      left: 8%;
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem;
+      z-index: 10;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
+      gap: 20px;
+      max-width: 1100px;
+      width: 90%;
+      padding-top: 100px;
+    }
+
+    .gallery-item {
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease, box-shadow 0.5s;
+      cursor: pointer;
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-10px) scale(1.03);
+      box-shadow: 0 25px 50px rgba(0,0,0,0.7);
+      z-index: 5;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-item:nth-child(1) { grid-column: 1; grid-row: 1; height: 220px; }
+    .gallery-item:nth-child(2) { grid-column: 2; grid-row: 1; height: 220px; }
+    .gallery-item:nth-child(3) { grid-column: 3; grid-row: 1 / 3; height: 460px; }
+    .gallery-item:nth-child(4) { grid-column: 1; grid-row: 2; height: 220px; }
+    .gallery-item:nth-child(5) { grid-column: 2; grid-row: 2; height: 220px; }
+
+    /* Contact */
+    .contact {
+      background: radial-gradient(ellipse at center, #1a1a1a 0%, #0a0a0a 70%);
+      position: relative;
+      text-align: center;
+    }
+
+    .contact-content {
+      z-index: 10;
+      max-width: 600px;
+    }
+
+    .contact h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 5vw, 3.8rem);
+      margin-bottom: 0.2em;
+    }
+
+    .contact .role {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--red);
+      font-style: italic;
+      margin-bottom: 0.3em;
+    }
+
+    .contact .subtitle {
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .contact .cta {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin-bottom: 2.5rem;
+      color: #ddd;
+    }
+
+    .contacts {
+      margin-bottom: 2rem;
+    }
+
+    .contacts a {
+      display: block;
+      color: white;
+      text-decoration: none;
+      font-size: 1.3rem;
+      margin: 8px 0;
+      transition: color 0.3s;
+    }
+
+    .contacts a:hover {
+      color: var(--red);
+    }
+
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 2rem;
+    }
+
+    .socials a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.3s;
+    }
+
+    .socials a:hover {
+      color: white;
+    }
+
+    .socials span {
+      display: block;
+      color: var(--red);
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .city {
+      margin-top: 2.5rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Progress bar */
+    .progress {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: var(--red);
+      z-index: 1001;
+      transition: width 0.6s ease;
+    }
+
+    /* Keyboard hint */
+    .hint {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 0.05em;
+      transition: opacity 0.5s;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .cover-content {
+        flex-direction: column-reverse;
+        text-align: center;
+        gap: 40px;
+      }
+      .portrait-frame {
+        width: 260px;
+      }
+      .profile-content {
+        grid-template-columns: 1fr;
+      }
+      .profile-text {
+        grid-template-columns: 1fr;
+      }
+      .edu {
+        grid-template-columns: 1fr;
+      }
+      .collab-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .gallery {
+        grid-template-columns: 1fr 1fr;
+      }
+      .gallery-item:nth-child(3) {
+        grid-column: 1 / 3;
+        grid-row: auto;
+        height: 220px;
+      }
+      .curtain {
+        width: 8%;
+      }
+      .nav-dots {
+        right: 12px;
+      }
+    }
+
+    /* Fade-in animations */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .slide.active .fade-up {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide.active .fade-up:nth-child(1) { transition-delay: 0.1s; }
+    .slide.active .fade-up:nth-child(2) { transition-delay: 0.25s; }
+    .slide.active .fade-up:nth-child(3) { transition-delay: 0.4s; }
+    .slide.active .fade-up:nth-child(4) { transition-delay: 0.55s; }
+  </style>
+</head>
+<body>
+  <div class="lang-switch">
+    <button class="lang-btn active" data-lang="ru">RU</button>
+    <button class="lang-btn" data-lang="en">EN</button>
+  </div>
+
+  <div class="nav-dots">
+    <button class="dot active" data-slide="0" aria-label="Cover"></button>
+    <button class="dot" data-slide="1" aria-label="Profile"></button>
+    <button class="dot" data-slide="2" aria-label="Roles"></button>
+    <button class="dot" data-slide="3" aria-label="Awards"></button>
+    <button class="dot" data-slide="4" aria-label="On Stage"></button>
+    <button class="dot" data-slide="5" aria-label="Contact"></button>
+  </div>
+
+  <div class="progress" id="progress"></div>
+  <div class="hint" id="hint">← → или скролл</div>
+
+  <div class="scene">
+    <div class="slides" id="slides">
+
+      <!-- SLIDE 0: Cover -->
+      <section class="slide cover active" data-index="0">
+        <div class="curtain left"></div>
+        <div class="curtain right"></div>
+        <div class="spotlight"></div>
+        <div class="cover-content">
+          <div class="cover-text">
+            <h1 class="fade-up" data-i18n="name">Дмитрий<br>Почапский</h1>
+            <div class="role fade-up" data-i18n="role">Бас</div>
+            <div class="subtitle fade-up" data-i18n="subtitle">Оперный певец · Москва</div>
+          </div>
+          <div class="portrait-frame fade-up">
+            <img src="images/portrait.jpg" alt="Дмитрий Почапский">
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 1: Profile -->
+      <section class="slide profile" data-index="1">
+        <div class="profile-content">
+          <div>
+            <h2 class="fade-up" data-i18n="profileTitle">Профиль</h2>
+            <div class="profile-text">
+              <div class="fade-up">
+                <p data-i18n="bio1">Родился в Москве в семье музыкантов. Первоначальное образование получил как виолончелист в Московской государственной консерватории имени П. И. Чайковского (2001–2006). Работал в Российском национальном оркестре, камерных оркестрах Центра Павла Слободкина и «Времена года».</p>
+                <p data-i18n="bio2">В 2005–2009 годах окончил вокальный факультет Международного славянского института (класс профессора Е. С. Новиковой). В 2006–2010 годах — артист Академического Большого хора «Мастера хорового пения» (худ. рук. Лев Конторович), исполнял сольные партии в Мессе си минор И. С. Баха, Реквиеме Моцарта и других сочинениях.</p>
+              </div>
+              <div class="fade-up">
+                <p data-i18n="bio3">С 2007 года — солист Оперного театра-студии имени С. С. Прокофьева. В 2009–2011 годах совершенствовал мастерство в Центре оперного пения Галины Вишневской (Young Artist Program), участвовал в мастер-классах Шерила Милнса и Кристы Людвиг. Лауреат II премии «Независимого конкурса оперных певцов» (2011).</p>
+                <p data-i18n="bio4">В 2012–2021 годах — солист Московского государственного академического Детского музыкального театра имени Н. И. Сац. Выступал на сценах Английской национальной оперы (London Coliseum), Bord Gáis Energy Theatre (Дублин), Большого театра России, Волгоградского театра оперы и балета, Государственного театра оперы и балета Республики Саха (Якутия), Jerusalem Theatre, Herzliya Performing Arts Centre (Тель-Авив), гастролировал в Италии.</p>
+              </div>
+            </div>
+            <div class="edu fade-up">
+              <div class="edu-label" data-i18n="education">Образование</div>
+              <div class="edu-item">
+                <strong>2001–2006</strong>
+                <span data-i18n="edu1">Московская государственная консерватория им. П. И. Чайковского (виолончель)</span>
+              </div>
+              <div class="edu-item">
+                <strong>2005–2009</strong>
+                <span data-i18n="edu2">Международный славянский институт (вокал, класс проф. Е. С. Новиковой)</span>
+              </div>
+              <div class="edu-item">
+                <strong>2009–2011</strong>
+                <span data-i18n="edu3">Центр оперного пения Галины Вишневской (Young Artist Program)</span>
+              </div>
+            </div>
+          </div>
+          <div class="costume-frame fade-up">
+            <img src="images/costume.jpg" alt="На сцене">
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: Roles -->
+      <section class="slide roles" data-index="2">
+        <div class="roles-inner">
+          <h2 class="fade-up" data-i18n="rolesTitle">Исполненные партии</h2>
+          <table class="fade-up">
+            <thead>
+              <tr>
+                <th data-i18n="thRole">Партия</th>
+                <th data-i18n="thOpera">Опера</th>
+                <th data-i18n="thVenue">Сцена / Фестиваль</th>
+                <th data-i18n="thYear">Год</th>
+              </tr>
+            </thead>
+            <tbody id="roles-body">
+              <!-- Filled by JS -->
+            </tbody>
+          </table>
+          <p class="roles-note fade-up" data-i18n="rolesNote">Также в репертуаре: партии в операх Глинки, Бородина, Римского-Корсакова, Чайковского, Пуччини, Равеля, Стравинского.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: Awards -->
+      <section class="slide awards" data-index="3">
+        <div class="curtain left" style="opacity:0.7"></div>
+        <div class="curtain right" style="opacity:0.7"></div>
+        <div class="awards-content">
+          <h2 class="fade-up" data-i18n="awardsTitle">Награды и сотрудничество</h2>
+          <div class="award-main fade-up">
+            <div class="award-number">II</div>
+            <div class="award-text">
+              <h3 data-i18n="award1">II премия Независимого конкурса оперных певцов — 2011</h3>
+              <p data-i18n="award2">Young Artist Program — Центр оперного пения Галины Вишневской</p>
+            </div>
+          </div>
+          <div class="collab-grid fade-up">
+            <div class="collab-col">
+              <h4 data-i18n="conductors">Дирижёры</h4>
+              <ul>
+                <li>Владимир Юровский</li>
+                <li>Алевтина Иоффе</li>
+                <li>Александр Соловьёв</li>
+                <li>Антон Гришанин</li>
+                <li>Paolo Spadaro</li>
+                <li>Tiberio Soare</li>
+              </ul>
+            </div>
+            <div class="collab-col">
+              <h4 data-i18n="directors">Режиссёры</h4>
+              <ul>
+                <li>Георгий Исаакян</li>
+                <li>Иван Поповский</li>
+                <li>Дмитрий Белянушкин</li>
+                <li>Sasha Oliviero</li>
+                <li>Михаил Кисляров</li>
+              </ul>
+            </div>
+            <div class="collab-col">
+              <h4 data-i18n="teachers">Вокальные педагоги</h4>
+              <ul>
+                <li>Елизавета Новикова</li>
+                <li>Пётр Глубокий</li>
+              </ul>
+            </div>
+          </div>
+          <div class="venues fade-up">
+            <h4 data-i18n="venues">Сцены</h4>
+            <p data-i18n="venuesList">Большой театр России · English National Opera (London Coliseum) · Bord Gáis Energy Theatre (Dublin) · Jerusalem Theatre · Herzliya Performing Arts Centre · Московский театр им. Н. И. Сац · Якутский государственный театр оперы и балета · Центр оперного пения Галины Вишневской</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: On Stage -->
+      <section class="slide onstage" data-index="4">
+        <h2 class="fade-up" data-i18n="onstageTitle">На сцене</h2>
+        <div class="gallery">
+          <div class="gallery-item fade-up"><img src="images/stage1.jpg" alt="Stage 1"></div>
+          <div class="gallery-item fade-up"><img src="images/stage2.jpg" alt="Stage 2"></div>
+          <div class="gallery-item fade-up"><img src="images/stage3.jpg" alt="Stage 3"></div>
+          <div class="gallery-item fade-up"><img src="images/stage4.jpg" alt="Stage 4"></div>
+          <div class="gallery-item fade-up"><img src="images/stage5.jpg" alt="Stage 5"></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: Contact -->
+      <section class="slide contact" data-index="5">
+        <div class="curtain left"></div>
+        <div class="curtain right"></div>
+        <div class="spotlight"></div>
+        <div class="contact-content">
+          <h1 class="fade-up" data-i18n="nameFull">Дмитрий Почапский</h1>
+          <div class="role fade-up" data-i18n="role">Бас</div>
+          <div class="subtitle fade-up" data-i18n="subtitleShort">Оперный певец</div>
+          <p class="cta fade-up" data-i18n="cta">Готов к сотрудничеству с оперными театрами, агентствами, фестивалями и концертными организациями</p>
+          <div class="contacts fade-up">
+            <a href="tel:+79779640035">+7 977 964-00-35</a>
+            <a href="mailto:dmitriy.pochapskiy@gmail.com">dmitriy.pochapskiy@gmail.com</a>
+          </div>
+          <div class="socials fade-up">
+            <a href="https://youtube.com/@po4apsky" target="_blank" rel="noopener">
+              <span>YouTube</span>
+              youtube.com/@po4apsky
+            </a>
+            <a href="https://t.me/PromezhNot" target="_blank" rel="noopener">
+              <span>Telegram</span>
+              t.me/PromezhNot
+            </a>
+          </div>
+          <div class="city fade-up">Москва</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      ru: {
+        name: "Дмитрий<br>Почапский",
+        nameFull: "Дмитрий Почапский",
+        role: "Бас",
+        subtitle: "Оперный певец · Москва",
+        subtitleShort: "Оперный певец",
+        profileTitle: "Профиль",
+        bio1: "Родился в Москве в семье музыкантов. Первоначальное образование получил как виолончелист в Московской государственной консерватории имени П. И. Чайковского (2001–2006). Работал в Российском национальном оркестре, камерных оркестрах Центра Павла Слободкина и «Времена года».",
+        bio2: "В 2005–2009 годах окончил вокальный факультет Международного славянского института (класс профессора Е. С. Новиковой). В 2006–2010 годах — артист Академического Большого хора «Мастера хорового пения» (худ. рук. Лев Конторович), исполнял сольные партии в Мессе си минор И. С. Баха, Реквиеме Моцарта и других сочинениях.",
+        bio3: "С 2007 года — солист Оперного театра-студии имени С. С. Прокофьева. В 2009–2011 годах совершенствовал мастерство в Центре оперного пения Галины Вишневской (Young Artist Program), участвовал в мастер-классах Шерила Милнса и Кристы Людвиг. Лауреат II премии «Независимого конкурса оперных певцов» (2011).",
+        bio4: "В 2012–2021 годах — солист Московского государственного академического Детского музыкального театра имени Н. И. Сац. Выступал на сценах Английской национальной оперы (London Coliseum), Bord Gáis Energy Theatre (Дублин), Большого театра России, Волгоградского театра оперы и балета, Государственного театра оперы и балета Республики Саха (Якутия), Jerusalem Theatre, Herzliya Performing Arts Centre (Тель-Авив), гастролировал в Италии.",
+        education: "Образование",
+        edu1: "Московская государственная консерватория им. П. И. Чайковского (виолончель)",
+        edu2: "Международный славянский институт (вокал, класс проф. Е. С. Новиковой)",
+        edu3: "Центр оперного пения Галины Вишневской (Young Artist Program)",
+        rolesTitle: "Исполненные партии",
+        thRole: "Партия",
+        thOpera: "Опера",
+        thVenue: "Сцена / Фестиваль",
+        thYear: "Год",
+        rolesNote: "Также в репертуаре: партии в операх Глинки, Бородина, Римского-Корсакова, Чайковского, Пуччини, Равеля, Стравинского.",
+        awardsTitle: "Награды и сотрудничество",
+        award1: "II премия Независимого конкурса оперных певцов — 2011",
+        award2: "Young Artist Program — Центр оперного пения Галины Вишневской",
+        conductors: "Дирижёры",
+        directors: "Режиссёры",
+        teachers: "Вокальные педагоги",
+        venues: "Сцены",
+        venuesList: "Большой театр России · English National Opera (London Coliseum) · Bord Gáis Energy Theatre (Dublin) · Jerusalem Theatre · Herzliya Performing Arts Centre · Московский театр им. Н. И. Сац · Якутский государственный театр оперы и балета · Центр оперного пения Галины Вишневской",
+        onstageTitle: "На сцене",
+        cta: "Готов к сотрудничеству с оперными театрами, агентствами, фестивалями и концертными организациями",
+        hint: "← → или скролл"
+      },
+      en: {
+        name: "Dmitry<br>Pochapsky",
+        nameFull: "Dmitry Pochapsky",
+        role: "Bass",
+        subtitle: "Opera singer · Moscow",
+        subtitleShort: "Opera singer",
+        profileTitle: "Profile",
+        bio1: "Born in Moscow into a family of musicians. Received his first training as a cellist at the Tchaikovsky Moscow State Conservatory (2001–2006). Worked in the Russian National Orchestra and in the chamber orchestras of the Pavel Slobodkin Centre and “Vremena Goda” (“The Seasons”).",
+        bio2: "Graduated from the vocal faculty of the International Slavic Institute in 2005–2009 (class of Professor E. S. Novikova). From 2006 to 2010 he was a member of the Academic Grand Choir “Masters of Choral Singing” (artistic director Lev Kontorovich), performing solo parts in Bach’s Mass in B minor, Mozart’s Requiem and other works.",
+        bio3: "Since 2007, soloist of the S. S. Prokofiev Opera Theatre-Studio. In 2009–2011 he developed his craft at the Galina Vishnevskaya Opera Singing Centre (Young Artist Program) and took part in masterclasses by Sherrill Milnes and Christa Ludwig. Second Prize winner of the Independent Opera Singers Competition (2011).",
+        bio4: "In 2012–2021, soloist of the Natalya Sats Moscow State Academic Children’s Musical Theatre. Has performed on the stages of English National Opera (London Coliseum), Bord Gáis Energy Theatre (Dublin), the Bolshoi Theatre of Russia, the Volgograd Opera and Ballet Theatre, the State Opera and Ballet Theatre of the Republic of Sakha (Yakutia), Jerusalem Theatre and Herzliya Performing Arts Centre (Tel Aviv), and has toured in Italy.",
+        education: "Education",
+        edu1: "Tchaikovsky Moscow State Conservatory (cello)",
+        edu2: "International Slavic Institute (voice, class of Prof. E. S. Novikova)",
+        edu3: "Galina Vishnevskaya Opera Singing Centre (Young Artist Program)",
+        rolesTitle: "Roles Performed",
+        thRole: "Role",
+        thOpera: "Opera",
+        thVenue: "Venue / Festival",
+        thYear: "Year",
+        rolesNote: "Also in his repertoire: roles in operas by Glinka, Borodin, Rimsky-Korsakov, Tchaikovsky, Puccini, Ravel and Stravinsky.",
+        awardsTitle: "Awards and Collaboration",
+        award1: "Second Prize, Independent Opera Singers Competition — 2011",
+        award2: "Young Artist Program — Galina Vishnevskaya Opera Singing Centre",
+        conductors: "Conductors",
+        directors: "Directors",
+        teachers: "Vocal teachers",
+        venues: "Venues",
+        venuesList: "Bolshoi Theatre of Russia · English National Opera (London Coliseum) · Bord Gáis Energy Theatre (Dublin) · Jerusalem Theatre · Herzliya Performing Arts Centre · Natalya Sats Moscow Children’s Musical Theatre · Yakutsk State Opera and Ballet Theatre · Galina Vishnevskaya Opera Singing Centre",
+        onstageTitle: "On Stage",
+        cta: "Open to collaboration with opera houses, agencies, festivals and concert organisations",
+        hint: "← → or scroll"
+      }
+    };
+
+    const roles = {
+      ru: [
+        ["Il Re", "Аида", "Jerusalem Theatre", "2024"],
+        ["Sparafucile", "Риголетто", "Jerusalem International Opera Festival", "2019"],
+        ["Бас", "Реквием Верди", "Herzliya Performing Arts Centre (Тель-Авив)", "2019"],
+        ["Il Commendatore", "Дон Жуан", "Московский театр Н. Сац", "2017"],
+        ["Владимир Галицкий", "Князь Игорь", "Якутский государственный театр оперы", "2016"],
+        ["Сальери", "Моцарт и Сальери", "Московский театр Н. Сац", "2016"],
+        ["Bonsa / 2nd Bass", "Мадам Баттерфляй", "Bord Gáis Energy Theatre (Дублин)", "2015"],
+        ["2nd Bass", "Histoire burlesque...", "Большой театр России", "2015–16"],
+        ["Вотан", "Валькирия", "Московский театр Н. Сац", "2014"],
+        ["Вотан", "Золото Рейна", "Московский театр Н. Сац", "2014"],
+        ["Царь Додон", "Золотой петушок", "London Coliseum (ENO)", "2014"],
+        ["Варлаам, Пимен", "Борис Годунов", "Центр оперного пения Г. Вишневской", "2011–13"],
+        ["Собакин, Малюта", "Царская невеста", "Центр оперного пения Г. Вишневской", "—"]
+      ],
+      en: [
+        ["Il Re", "Aida", "Jerusalem Theatre", "2024"],
+        ["Sparafucile", "Rigoletto", "Jerusalem International Opera Festival", "2019"],
+        ["Bass", "Verdi’s Requiem", "Herzliya Performing Arts Centre (Tel Aviv)", "2019"],
+        ["Il Commendatore", "Don Giovanni", "Natalya Sats Theatre, Moscow", "2017"],
+        ["Vladimir Galitsky", "Prince Igor", "Yakutsk State Opera Theatre", "2016"],
+        ["Salieri", "Mozart and Salieri", "Natalya Sats Theatre, Moscow", "2016"],
+        ["Bonsa / 2nd Bass", "Madama Butterfly", "Bord Gáis Energy Theatre (Dublin)", "2015"],
+        ["2nd Bass", "Histoire burlesque...", "Bolshoi Theatre of Russia", "2015–16"],
+        ["Wotan", "Die Walküre", "Natalya Sats Theatre, Moscow", "2014"],
+        ["Wotan", "Das Rheingold", "Natalya Sats Theatre, Moscow", "2014"],
+        ["Tsar Dodon", "The Golden Cockerel", "London Coliseum (ENO)", "2014"],
+        ["Varlaam, Pimen", "Boris Godunov", "Galina Vishnevskaya Opera Singing Centre", "2011–13"],
+        ["Sobakin, Malyuta", "The Tsar’s Bride", "Galina Vishnevskaya Opera Singing Centre", "—"]
+      ]
+    };
+
+    let current = 0;
+    let lang = 'ru';
+    const total = 6;
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    const progress = document.getElementById('progress');
+    const hint = document.getElementById('hint');
+
+    function goTo(index) {
+      if (index < 0 || index >= total) return;
+      current = index;
+      slides.forEach((s, i) => {
+        s.classList.remove('active', 'prev', 'next');
+        if (i === current) s.classList.add('active');
+        else if (i < current) s.classList.add('prev');
+        else s.classList.add('next');
+      });
+      dots.forEach((d, i) => d.classList.toggle('active', i === current));
+      progress.style.width = ((current + 1) / total * 100) + '%';
+      if (current > 0) hint.style.opacity = '0';
+    }
+
+    function next() { goTo(current + 1); }
+    function prev() { goTo(current - 1); }
+
+    // Keyboard
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+        e.preventDefault();
+        next();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        prev();
+      }
+    });
+
+    // Wheel
+    let wheelTimeout;
+    document.addEventListener('wheel', e => {
+      clearTimeout(wheelTimeout);
+      wheelTimeout = setTimeout(() => {
+        if (e.deltaY > 30) next();
+        else if (e.deltaY < -30) prev();
+      }, 50);
+    }, { passive: true });
+
+    // Touch
+    let touchStartY = 0;
+    document.addEventListener('touchstart', e => {
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    document.addEventListener('touchend', e => {
+      const dy = touchStartY - e.changedTouches[0].clientY;
+      if (dy > 50) next();
+      else if (dy < -50) prev();
+    }, { passive: true });
+
+    // Dots
+    dots.forEach(d => d.addEventListener('click', () => goTo(+d.dataset.slide)));
+
+    // Language
+    function setLang(l) {
+      lang = l;
+      document.querySelectorAll('.lang-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.lang === l);
+      });
+      document.documentElement.lang = l;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (i18n[l][key]) {
+          el.innerHTML = i18n[l][key];
+        }
+      });
+
+      // Roles table
+      const tbody = document.getElementById('roles-body');
+      tbody.innerHTML = roles[l].map(r => `
+        <tr>
+          <td>${r[0]}</td>
+          <td>${r[1]}</td>
+          <td>${r[2]}</td>
+          <td class="year">${r[3]}</td>
+        </tr>
+      `).join('');
+
+      hint.textContent = i18n[l].hint;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      b.addEventListener('click', () => setLang(b.dataset.lang));
+    });
+
+    // Init
+    setLang('ru');
+    goTo(0);
+
+    // Hide hint after first interaction
+    setTimeout(() => {
+      if (current === 0) hint.style.opacity = '0.6';
+    }, 2000);
+  </script>
+</body>
+</html>
